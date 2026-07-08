@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dashboard geral - Admin{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Dashboard geral de tarefas</h1>
+
+<form method="GET" class="row g-2 mb-3">
+  <div class="col-auto">
+    <select name="user_id" class="form-select" onchange="this.form.submit()">
+      <option value="">Todos os usuários</option>
+      {% for user in users %}
+        <option value="{{ user.id }}" {{ "selected" if user_filter == user.id }}>{{ user.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="status" class="form-select" onchange="this.form.submit()">
+      <option value="">Todos os status</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {{ "selected" if status_filter == value }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% if status_filter or user_filter %}
+    <div class="col-auto">
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">Limpar filtros</a>
+    </div>
+  {% endif %}
+</form>
+
+{% if tasks %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Usuário</th>
+          <th>Título</th>
+          <th>Descrição</th>
+          <th>Status</th>
+          <th>Criada em</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+          <tr>
+            <td>{{ task.owner.name }}</td>
+            <td>{{ task.title }}</td>
+            <td>{{ task.description or "-" }}</td>
+            <td>
+              <span class="badge bg-{{ 'secondary' if task.status == 'a_fazer' else 'warning text-dark' if task.status == 'em_andamento' else 'success' }}">
+                {{ task.status_label }}
+              </span>
+            </td>
+            <td>{{ task.created_at.strftime("%d/%m/%Y %H:%M") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted">Nenhuma tarefa encontrada para os filtros selecionados.</p>
+{% endif %}
+{% endblock %}

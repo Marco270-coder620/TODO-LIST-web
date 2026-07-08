@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar usuário" if is_edit else "Novo usuário" }} - Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h1 class="h3 mb-4">{{ "Editar usuário" if is_edit else "Novo usuário" }}</h1>
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.name.label(class="form-label") }}
+        {{ form.name(class="form-control" ~ (" is-invalid" if form.name.errors else "")) }}
+        {% for error in form.name.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.email.label(class="form-label") }}
+        {{ form.email(class="form-control" ~ (" is-invalid" if form.email.errors else ""), type="email") }}
+        {% for error in form.email.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      {% if not is_edit %}
+        <div class="mb-3">
+          {{ form.username.label(class="form-label") }}
+          {{ form.username(class="form-control" ~ (" is-invalid" if form.username.errors else "")) }}
+          {% for error in form.username.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.password.label(class="form-label") }}
+          {{ form.password(class="form-control" ~ (" is-invalid" if form.password.errors else ""), type="password") }}
+          {% for error in form.password.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.confirm_password.label(class="form-label") }}
+          {{ form.confirm_password(class="form-control" ~ (" is-invalid" if form.confirm_password.errors else ""), type="password") }}
+          {% for error in form.confirm_password.errors %}
+            <div class="invalid-feedback">{{ error }}</div>
+          {% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.role.label(class="form-label") }}
+          {{ form.role(class="form-select") }}
+        </div>
+      {% else %}
+        <p class="text-muted small">Usuário: <strong>{{ user.username }}</strong> · Perfil: <strong>{{ "Administrador" if user.is_admin else "Usuário comum" }}</strong> (não editável aqui)</p>
+      {% endif %}
+
+      {{ form.submit(class="btn btn-primary") }}
+      <a href="{{ url_for('admin.list_users') }}" class="btn btn-link">Cancelar</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
