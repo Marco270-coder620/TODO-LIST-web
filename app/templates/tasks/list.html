@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Minhas tarefas - TODO List{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Minhas tarefas</h1>
+  <a href="{{ url_for('tasks.new_task') }}" class="btn btn-primary">Nova tarefa</a>
+</div>
+
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item">
+    <a class="nav-link {{ 'active' if not status_filter }}" href="{{ url_for('tasks.list_tasks') }}">Todas</a>
+  </li>
+  {% for value, label in status_choices %}
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if status_filter == value }}" href="{{ url_for('tasks.list_tasks', status=value) }}">{{ label }}</a>
+    </li>
+  {% endfor %}
+</ul>
+
+{% if tasks %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Descrição</th>
+          <th>Status</th>
+          <th>Criada em</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+          <tr>
+            <td>{{ task.title }}</td>
+            <td>{{ task.description or "-" }}</td>
+            <td>
+              <span class="badge bg-{{ 'secondary' if task.status == 'a_fazer' else 'warning text-dark' if task.status == 'em_andamento' else 'success' }}">
+                {{ task.status_label }}
+              </span>
+            </td>
+            <td>{{ task.created_at.strftime("%d/%m/%Y %H:%M") }}</td>
+            <td class="text-end">
+              {% if task.status != 'concluida' %}
+                <form method="POST" action="{{ url_for('tasks.update_status', task_id=task.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="status" value="concluida">
+                  <button type="submit" class="btn btn-sm btn-outline-success">Concluir</button>
+                </form>
+              {% endif %}
+              <a href="{{ url_for('tasks.edit_task', task_id=task.id) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
+              <form method="POST" action="{{ url_for('tasks.delete_task', task_id=task.id) }}" class="d-inline"
+                    onsubmit="return confirm('Tem certeza que deseja excluir esta tarefa?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted">Nenhuma tarefa encontrada.</p>
+{% endif %}
+{% endblock %}
