@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Relatório de tarefas{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Gerar relatório de tarefas (PDF)</h1>
+<p class="text-muted">Escolha o status para gerar o relatório com suas tarefas.</p>
+
+<div class="list-group" style="max-width: 400px;">
+  {% for value, label in status_choices %}
+    <a href="{{ url_for('reports.generate', status=value) }}" class="list-group-item list-group-item-action">
+      {{ label }}
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -36,6 +36,10 @@ def create_app(config_name=None):
 
     app.register_blueprint(admin_bp)
 
+    from app.reports import reports_bp
+
+    app.register_blueprint(reports_bp)
+
     @app.errorhandler(403)
     def forbidden(_error):
         return render_template("errors/403.html"), 403
