@@ -1,0 +1,11 @@
+Olá, {{ user.name }}!
+
+Você tem {{ tasks|length }} tarefa(s) pendente(s) na sua lista de TODO:
+
+{% for task in tasks -%}
+- [{{ task.status_label }}] {{ task.title }}
+{% endfor %}
+Acesse o sistema para atualizar o status das suas tarefas.
+
+--
+TODO List

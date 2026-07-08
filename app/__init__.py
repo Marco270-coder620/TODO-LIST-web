@@ -5,7 +5,7 @@ from flask import Flask
 from flask import render_template
 
 from app.config import config_by_name
-from app.extensions import db, login_manager, mail, csrf
+from app.extensions import db, login_manager, mail, csrf, scheduler
 
 
 def create_app(config_name=None):
@@ -44,4 +44,31 @@ def create_app(config_name=None):
     def not_found(_error):
         return render_template("errors/404.html"), 404
 
+    _start_scheduler(app)
+
     return app
+
+
+def _start_scheduler(app):
+    """Inicia o job de notificação de tarefas pendentes.
+
+    Em modo debug, o reloader do Flask sobe dois processos; sem essa guarda
+    o job seria registrado (e disparado) duas vezes.
+    """
+    if app.config["DEBUG"] and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
+        return
+
+    if scheduler.running:
+        return
+
+    from app.services.scheduler_jobs import check_pending_tasks
+
+    scheduler.add_job(
+        func=check_pending_tasks,
+        args=[app],
+        trigger="interval",
+        minutes=app.config["SCHEDULER_INTERVAL_MINUTES"],
+        id="check_pending_tasks",
+        replace_existing=True,
+    )
+    scheduler.start()
